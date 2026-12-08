@@ -20,7 +20,7 @@ object KeyboardPanelLaunch {
 
     private const val EXPIRE_MS = 5_000L
 
-    internal const val PREVIEW_EDITOR = "com.cyletix.cyime.settings.preview"
+    internal const val PREVIEW_EDITOR = "com.WD.WDime.settings.preview"
     internal enum class Example(val option: String) {
         Keyboard(PREVIEW_EDITOR), Candidates("$PREVIEW_EDITOR/candidates"), Associations("$PREVIEW_EDITOR/associations"), Hardware("$PREVIEW_EDITOR/hardware"),
         Letters("$PREVIEW_EDITOR/letters"), Keypad("$PREVIEW_EDITOR/keypad"), DoublePinyin("$PREVIEW_EDITOR/double-pinyin");

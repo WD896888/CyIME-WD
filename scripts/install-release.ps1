@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
 try {
-    $packageName = 'com.cyletix.cyime'
+    $packageName = 'com.WD.WDime'
     $adbPath = @(
         if ($env:ANDROID_SDK_ROOT) { Join-Path $env:ANDROID_SDK_ROOT 'platform-tools/adb.exe' }
         if ($env:ANDROID_HOME) { Join-Path $env:ANDROID_HOME 'platform-tools/adb.exe' }
@@ -46,8 +46,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Cannot determine device ABI.' }
         if ($abi -notin @('arm64-v8a','armeabi-v7a','x86','x86_64')) { $abi = 'universal' }
         $label = if ($BuildType -eq 'Debug') { '-debug' } else { '' }
-        $apk = Join-Path $directory "CyIME-$version$label-$abi.apk"
-        if (-not (Test-Path -LiteralPath $apk)) { $apk = Join-Path $directory "CyIME-$version$label-universal.apk" }
+        $apk = Join-Path $directory "WDIME-$version$label-$abi.apk"
+        if (-not (Test-Path -LiteralPath $apk)) { $apk = Join-Path $directory "WDIME-$version$label-universal.apk" }
         if (-not (Test-Path -LiteralPath $apk)) { throw "No $BuildType APK for $version. Run scripts/build-apk.ps1 -BuildType $BuildType first." }
         Write-Host "Updating $packageName from $apk (preserving data)"
         Invoke-AdbChecked @('install', '-r', (Resolve-Path -LiteralPath $apk).Path)
