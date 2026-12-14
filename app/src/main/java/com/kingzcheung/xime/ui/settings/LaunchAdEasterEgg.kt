@@ -23,7 +23,7 @@ import com.kingzcheung.xime.settings.SettingsPreferences
 import kotlinx.coroutines.delay
 
 /**
- * 启动广告彩蛋（用户 11-15）：「关于 CyIME」里的开关，默认关。开着时每次打开设置先放一页假广告（[LaunchAdPoster]），
+ * 启动广告彩蛋（用户 11-15）：「关于 WDIME」里的开关，默认关。开着时每次打开设置先放一页假广告（[LaunchAdPoster]），
  * [SECONDS] 秒后自己关，随时能点「跳过」或按返回。只在设置 App 里，键盘上没有；不联网，不读写开关以外的任何东西。
  */
 object LaunchAdEgg {

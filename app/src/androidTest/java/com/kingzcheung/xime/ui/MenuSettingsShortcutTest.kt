@@ -56,7 +56,7 @@ class MenuSettingsShortcutTest {
             androidx.compose.material3.MaterialTheme { SettingsScreen(initialRoute = SettingsRoutes.Theme) }
         }
         rule.onNodeWithContentDescription("返回").performClick()
-        rule.onNodeWithText("CyIME 设置").assertIsDisplayed()
+        rule.onNodeWithText("WDIME 设置").assertIsDisplayed()
     }
 
     @Test fun everyEntryStaysReachableAcrossMinimumPhoneAndTabletPanels() {

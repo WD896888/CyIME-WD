@@ -122,7 +122,7 @@ class AppUpdateCatalogTest {
     }
 
     // Same shape scripts/store/sync_modelscope.py app writes to ModelScope app/releases.json.
-    private val modelscope = """[{"tag_name":"1.15.47","name":"CyIME 1.15.47","draft":false,"prerelease":false,""" +
+    private val modelscope = """[{"tag_name":"1.15.47","name":"WDIME 1.15.47","draft":false,"prerelease":false,""" +
         """"html_url":"${AppUpdateCatalog.MODELSCOPE_PAGE}","assets":[""" +
         """{"name":"CyIME-1.15.47-arm64-v8a.apk","size":103000000,"digest":"sha256:AA11",""" +
         """"browser_download_url":"${AppUpdateCatalog.modelscopeAssetUrl("1.15.47", "CyIME-1.15.47-arm64-v8a.apk")}"},""" +
@@ -178,12 +178,12 @@ class AppUpdateCatalogTest {
 
     // 1.15.103 has no note, 1.15.104 is a prerelease, the Windows release has its own note.
     private val notedReleases = "[" + listOf(
-        noted("1.15.104", "# CyIME 1.15.104\n\n- pre", asset("CyIME-1.15.104-arm64-v8a.apk"), prerelease = true),
+        noted("1.15.104", "# WDIME 1.15.104\n\n- pre", asset("CyIME-1.15.104-arm64-v8a.apk"), prerelease = true),
         noted("windows-2026.11.19", "Windows note"),
-        noted("1.15.102", "# CyIME 1.15.102\r\n\r\n- **九键**。修好了。\r\n", asset("CyIME-1.15.102-arm64-v8a.apk")),
+        noted("1.15.102", "# WDIME 1.15.102\r\n\r\n- **九键**。修好了。\r\n", asset("CyIME-1.15.102-arm64-v8a.apk")),
         noted("1.15.103", null, asset("CyIME-1.15.103-arm64-v8a.apk")),
-        noted("1.15.101", "# CyIME 1.15.101\n\n- current", asset("CyIME-1.15.101-arm64-v8a.apk")),
-        noted("1.15.100", "# CyIME 1.15.100\n\n- older", asset("CyIME-1.15.100-arm64-v8a.apk")),
+        noted("1.15.101", "# WDIME 1.15.101\n\n- current", asset("CyIME-1.15.101-arm64-v8a.apk")),
+        noted("1.15.100", "# WDIME 1.15.100\n\n- older", asset("CyIME-1.15.100-arm64-v8a.apk")),
     ).joinToString(",") + "]"
 
     @Test
@@ -192,7 +192,7 @@ class AppUpdateCatalogTest {
         assertEquals("1.15.103", latest.version)
         // 1.15.103 has no body; 1.15.104 is a prerelease; 1.15.100 is the installed one.
         assertEquals(listOf("1.15.102", "1.15.101"), latest.notes.map { it.version })
-        assertTrue(latest.notes.first().markdown.startsWith("# CyIME 1.15.102"))
+        assertTrue(latest.notes.first().markdown.startsWith("# WDIME 1.15.102"))
     }
 
     @Test
@@ -213,8 +213,8 @@ class AppUpdateCatalogTest {
     fun noteEntriesWithoutApksDoNotChangeTheOfferedRelease() {
         // The ModelScope manifest carries earlier versions' notes as entries without APKs.
         val manifest = "[" + listOf(
-            noted("1.15.102", "# CyIME 1.15.102\n\n- new", asset("CyIME-1.15.102-arm64-v8a.apk")),
-            noted("1.15.101", "# CyIME 1.15.101\n\n- mid"),
+            noted("1.15.102", "# WDIME 1.15.102\n\n- new", asset("CyIME-1.15.102-arm64-v8a.apk")),
+            noted("1.15.101", "# WDIME 1.15.101\n\n- mid"),
         ).joinToString(",") + "]"
         val latest = AppUpdateCatalog.latest(manifest, false, listOf("arm64-v8a"), current = "1.15.100")!!
         assertEquals("CyIME-1.15.102-arm64-v8a.apk", latest.asset!!.name)

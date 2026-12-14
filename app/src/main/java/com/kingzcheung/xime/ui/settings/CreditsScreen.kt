@@ -87,7 +87,7 @@ object Credits {
             CreditItem("小鹤双拼", "小鹤音形", "小鹤双拼键位", null, "https://flypy.cc/"),
         ),
         "开发基础" to listOf(
-            CreditItem("Xime", "", "CyIME 基于它开发", "GPL-3.0", "https://github.com/ximeiorg/Xime"),
+            CreditItem("Xime", "", "WDIME 基于它开发", "GPL-3.0", "https://github.com/ximeiorg/Xime"),
         ),
     )
 }

@@ -37,7 +37,7 @@ class DictionaryExportTest {
         assertEquals("你好\tni'hao'\t9", utf16(write(DictionaryExport.Format.BAIDU).bytes).lines().first())
         assertEquals("你好(ni|hao) 9", utf16(write(DictionaryExport.Format.BAIDU_MOBILE).bytes).lines().first())
         val rime = String(write(DictionaryExport.Format.RIME).bytes, Charsets.UTF_8)
-        assertTrue(rime.startsWith("# CyIME 导出的词库\n---\nname: cyime_export\n"))
+        assertTrue(rime.startsWith("# WDIME 导出的词库\n---\nname: cyime_export\n"))
         assertTrue(rime.contains("\n...\n你好\tni hao\t9\n"))
         val zip = ZipInputStream(write(DictionaryExport.Format.GBOARD).bytes.inputStream())
         assertEquals("dictionary.txt", zip.nextEntry!!.name)
@@ -62,7 +62,7 @@ class DictionaryExportTest {
         assertEquals(0, DictionaryExport.write(DictionaryExport.Format.GBOARD, "测试", listOf(DictEntry("hello", "", 0))).written)
     }
 
-    @Test fun `CyIME json is the phone and Windows import format`() {
+    @Test fun `WDIME json is the phone and Windows import format`() {
         val bytes = write(DictionaryExport.Format.CYIME).bytes
         val parsed = JsonCellDictionary.parse(bytes)
         assertEquals("测试", parsed.name)
@@ -96,7 +96,7 @@ class DictionaryExportTest {
     @Test fun `json name falls back and is escaped`() {
         val parsed = JsonCellDictionary.parse(DictionaryExport.write(DictionaryExport.Format.CYIME, "我的\"词\"\n", words).bytes)
         assertEquals("我的\"词\"", parsed.name)
-        assertEquals("CyIME 词库", JsonCellDictionary.parse(DictionaryExport.write(DictionaryExport.Format.CYIME, " ", words).bytes).name)
+        assertEquals("WDIME 词库", JsonCellDictionary.parse(DictionaryExport.write(DictionaryExport.Format.CYIME, " ", words).bytes).name)
     }
 
     @Test fun `user dictionary rows give learned words by count without deleted ones`() {

@@ -398,7 +398,7 @@ private fun FeedbackForm(initial: List<String>, recordings: List<Recording>, onB
                                         append(steps.trim()).append("\n\n")
                                     }
                                     append("### 环境信息\n")
-                                    append("- CyIME 版本：").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.GIT_HASH).append(")\n")
+                                    append("- WDIME 版本：").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.GIT_HASH).append(")\n")
                                     if (summary.isNotBlank()) append("- 设备与设置：").append(summary).append('\n')
                                     if (chosen.isNotEmpty()) append("\n> 脱敏运行日志已复制到剪贴板，可在此粘贴补充。\n")
                                 }

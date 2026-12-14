@@ -1131,7 +1131,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
         when {
             result.typed -> Unit
             result.copied -> voiceRecognitionHandler.showVoiceNotice(
-                "${result.computer ?: "电脑"} 上当前不是 CyIME 输入框，已放到电脑剪贴板，按 Ctrl+V 粘贴")
+                "${result.computer ?: "电脑"} 上当前不是 WDIME 输入框，已放到电脑剪贴板，按 Ctrl+V 粘贴")
             else -> {
                 // 没发出去的话不能丢：放到手机剪贴板。
                 runCatching {
@@ -1533,7 +1533,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                 com.kingzcheung.xime.security.InstallIntegrity.check(this@XimeInputMethodService)
             }
             if (integrity == com.kingzcheung.xime.security.InstallIntegrity.Result.FOREIGN) {
-                Toast.makeText(this@XimeInputMethodService, "CyIME 不是官方安装包，可能被人改过，请从官方下载页重装", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@XimeInputMethodService, "WDIME 不是官方安装包，可能被人改过，请从官方下载页重装", Toast.LENGTH_LONG).show()
             }
         }
         // 允许 IME 窗口绘制到摄像头挖孔/刘海区域（横屏时背景覆盖全屏）

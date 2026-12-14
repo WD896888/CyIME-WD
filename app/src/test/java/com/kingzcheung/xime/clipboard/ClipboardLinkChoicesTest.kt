@@ -9,7 +9,7 @@ class ClipboardLinkChoicesTest {
     private fun choices(text: String) = ClipboardLinkChoices.linkChoices(text)
 
     @Test fun bilibiliShareKeepsOnlyPartAndTime() {
-        val web = "【CyIME 输入法演示-哔哩哔哩】 https://www.bilibili.com/video/BV1GJ411x7h7/?share_source=copy_web&vd_source=0a1b2c3d&p=2&t=95"
+        val web = "【WDIME 输入法演示-哔哩哔哩】 https://www.bilibili.com/video/BV1GJ411x7h7/?share_source=copy_web&vd_source=0a1b2c3d&p=2&t=95"
         assertEquals(listOf("https://www.bilibili.com/video/BV1GJ411x7h7/?p=2&t=95", "BV1GJ411x7h7"), choices(web))
         // 只有链接、后面一串跟踪参数：给干净链接和 BV 号。
         assertEquals(listOf("https://www.bilibili.com/video/BV1GJ411x7h7", "BV1GJ411x7h7"),

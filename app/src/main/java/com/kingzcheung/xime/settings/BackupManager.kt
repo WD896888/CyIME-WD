@@ -307,7 +307,7 @@ object BackupManager {
             "所选文件是「自定义按键备份」（.cyime-keys.json），请使用下方「自定义按键备份 → 导入按键」恢复"
         "cyime-portable" ->
             "所选文件是「跨端备份（JSON）」，请使用下方「跨端备份（JSON） → 导入 JSON」恢复"
-        else -> if (downloaded) "此文件不是有效的 CyIME 备份" else "所选文件不是 CyIME 备份"
+        else -> if (downloaded) "此文件不是有效的 WDIME 备份" else "所选文件不是 WDIME 备份"
     }
 
     internal fun isCyimeBackup(bytes: ByteArray): Boolean = runCatching {

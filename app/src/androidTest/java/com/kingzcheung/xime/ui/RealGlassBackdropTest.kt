@@ -543,7 +543,7 @@ class RealGlassBackdropTest {
             // Check the keyboard surface itself, excluding navigation-bar glass.
             val keyboard = WindowInspector.getGlobalWindowViews().filter { view ->
                 val attrs = view.layoutParams as? WindowManager.LayoutParams
-                attrs?.title?.toString() == "CyIME keyboard blur: keyboard" && view.isShown && view.width > 0 && view.height > 0
+                attrs?.title?.toString() == "WDIME keyboard blur: keyboard" && view.isShown && view.width > 0 && view.height > 0
             }.maxByOrNull { it.width.toLong() * it.height }
             if (keyboard != null) rect = viewRect(keyboard)
         }
@@ -568,7 +568,7 @@ class RealGlassBackdropTest {
         var matched = 0
         windows.forEach { block ->
             val header = block.lineSequence().firstOrNull { it.trimStart().startsWith("Window #") } ?: return@forEach
-            val target = header.contains("CyIME keyboard blur") || header.contains(" InputMethod}")
+            val target = header.contains("WDIME keyboard blur") || header.contains(" InputMethod}")
             if (target && owner.containsMatchIn(block)) {
                 matched++
                 evidence += "$mode radius-14 ${header.trim()}"

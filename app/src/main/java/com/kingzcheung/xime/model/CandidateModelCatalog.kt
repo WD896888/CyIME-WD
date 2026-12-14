@@ -58,7 +58,7 @@ object CandidateModelCatalog {
                 ModelFile("t9_ngram.lm", RELEASE + "t9_ngram-v3-ls-tri.lm",
                     "766c21385a6d3e5ad22a0367373531d0c7bed4bc31074a5265da8ad1a3d46f12", 367598664L),
             )))),
-        ModelInfo(NGRAM_SMALL, "整句模型(精简，49 MB)", "不到旧精简版一半体积，配 6 层树注意力重排，准确率反超旧完整版。几档选一。CyIME 自行训练。", ModelCategory.CANDIDATE,
+        ModelInfo(NGRAM_SMALL, "整句模型(精简，49 MB)", "不到旧精简版一半体积，配 6 层树注意力重排，准确率反超旧完整版。几档选一。WDIME 自行训练。", ModelCategory.CANDIDATE,
             versions = listOf(
             ModelVersion(version = "v10e-34m-dr5pro", size = "48.5 MB", changelog = "音节冲突加权剪枝词组模型配 6 层树注意力重排，体积减半、长句更准。", files = listOf(
                 ModelFile("t9_ngram.lm", RELEASE + "t9_ngram-v10e-34m-v3.c3.lm",
@@ -76,7 +76,7 @@ object CandidateModelCatalog {
             )))),
         // 2026-12-10 小模型升级（v10e-17m-v3 + 4 层树注意力重排 rs1_dr5，合共 24.0 MiB）：
         // 在未见全布局评测（九键 / 14 键 / 26 键 / 双拼）上越级超越旧 200 MB 完整版，逐键零额外耗时。
-        ModelInfo(NGRAM_LITE, "整句模型(小，24 MB)", "强烈推荐：仅 24 MB，含词组模型与 4 层树注意力重排，逐键一样快，长句比旧 200 MB 版更准。几档选一。CyIME 自行训练。", ModelCategory.CANDIDATE,
+        ModelInfo(NGRAM_LITE, "整句模型(小，24 MB)", "强烈推荐：仅 24 MB，含词组模型与 4 层树注意力重排，逐键一样快，长句比旧 200 MB 版更准。几档选一。WDIME 自行训练。", ModelCategory.CANDIDATE,
             versions = listOf(
             ModelVersion(version = "v10e-17m-rs1", size = "24.0 MB", changelog = "升级音节冲突加权词组模型与 4 层树注意力重排，全布局整句首选大幅提升。", files = listOf(
                 ModelFile("t9_ngram.lm", RELEASE + "t9_ngram-v10e-17m-v3.c3.lm",

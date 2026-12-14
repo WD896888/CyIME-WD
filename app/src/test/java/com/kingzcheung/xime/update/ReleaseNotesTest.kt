@@ -48,7 +48,7 @@ class ReleaseNotesTest {
     @Test fun parsesTheFewMarkdownFormsTheNotesUse() {
         val blocks = ReleaseNoteMarkdown.blocks(
             """
-            # CyIME 1.15.66
+            # WDIME 1.15.66
 
             从 1.15.63 直接覆盖安装即可，
             词库和设置都会保留。
@@ -63,7 +63,7 @@ class ReleaseNotesTest {
         )
         assertEquals(
             listOf(
-                Heading("CyIME 1.15.66", 1),
+                Heading("WDIME 1.15.66", 1),
                 Paragraph("从 1.15.63 直接覆盖安装即可，词库和设置都会保留。"),
                 Heading("回车发送", 3),
                 Bullet("新增「回车发送」开关，默认关闭。", 0),
@@ -92,7 +92,7 @@ class ReleaseNotesTest {
     }
 
     @Test fun summaryIsTheFirstBodyLineWithoutMarks() {
-        assertEquals("新增 上传", ReleaseNoteMarkdown.summary("# CyIME 1.15.68\n\n## 贡献样本\n\n- 新增 **上传**"))
+        assertEquals("新增 上传", ReleaseNoteMarkdown.summary("# WDIME 1.15.68\n\n## 贡献样本\n\n- 新增 **上传**"))
         assertEquals("一二三…", ReleaseNoteMarkdown.summary("一二三四五", maxChars = 3))
     }
 

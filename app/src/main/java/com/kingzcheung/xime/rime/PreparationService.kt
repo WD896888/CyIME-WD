@@ -29,7 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * 首次编译要把雾凇词库编成约 54 MB 的 rime_ice.table.bin，云端用 1.15.104 安装包里的词库实测单核 28 秒、
  * 内存峰值约 840 MB，手机上更慢。以前这一步只是应用进程里的一个后台线程：
- * - 向导第 1 步要用户切到系统设置去启用 CyIME，应用一进后台，Android 14 起会冻结缓存进程，
+ * - 向导第 1 步要用户切到系统设置去启用 WDIME，应用一进后台，Android 14 起会冻结缓存进程，
  *   小米等系统更早冻结；占着近 1 GB 内存的后台进程也最先被系统杀掉，回来后从头再编。
  * - 等「几分钟」时屏幕熄了，CPU 睡下，编译同样停住。
  * 所以准备只在用户一直盯着屏幕时才往前走。这个前台服务在向导准备期间开着（通知栏显示第几步），
@@ -55,7 +55,7 @@ class PreparationService : Service() {
         }
         if (watcher?.isActive == true) return START_NOT_STICKY
         acquireWakeLock()
-        FileLogger.w(TAG, "Keeping CyIME awake while the dictionary is prepared")
+        FileLogger.w(TAG, "Keeping WDIME awake while the dictionary is prepared")
         watcher = scope.launch {
             val manager = getSystemService(NotificationManager::class.java)
             val updates = launch {
@@ -83,7 +83,7 @@ class PreparationService : Service() {
     }
 
     private fun finish(why: String) {
-        FileLogger.w(TAG, "Stop keeping CyIME awake: $why")
+        FileLogger.w(TAG, "Stop keeping WDIME awake: $why")
         releaseWakeLock()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()

@@ -32,7 +32,7 @@ class ClipboardMeshTest {
         assertTrue("received copies are never forwarded", ClipboardClock.isReceived(newer.hash))
         assertEquals("a received copy keeps the sender's number", held + 10, ClipboardClock.noteLocal(newer.hash, 1))
         val legacy = ClipboardProfile.fromText(unique("旧版电脑"))
-        assertTrue("an older CyIME without numbers counts as newest", ClipboardClock.accept(legacy.hash, 0))
+        assertTrue("an older WDIME without numbers counts as newest", ClipboardClock.accept(legacy.hash, 0))
     }
 
     @Test fun catchingUpReadsEveryDeviceAndKeepsTheNewest() = runBlocking {

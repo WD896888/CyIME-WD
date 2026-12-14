@@ -97,7 +97,7 @@ class OneHandedSideRailRenderTest {
                                     .background(palette.background),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text("CyIME Keyboard", color = palette.text)
+                                Text("WDIME Keyboard", color = palette.text)
                             }
                         }
                     }

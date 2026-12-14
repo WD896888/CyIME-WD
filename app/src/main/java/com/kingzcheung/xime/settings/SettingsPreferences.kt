@@ -1029,7 +1029,7 @@ object SettingsPreferences {
         getPrefs(context).edit().putBoolean(KEY_VERBOSE_LOGGING, enabled).apply()
     }
 
-    /** 启动广告彩蛋（「关于 CyIME」）：开着时每次打开设置先放一页假广告。默认关。 */
+    /** 启动广告彩蛋（「关于 WDIME」）：开着时每次打开设置先放一页假广告。默认关。 */
     fun isLaunchAdEggEnabled(context: Context): Boolean {
         return getPrefs(context).getBoolean(KEY_LAUNCH_AD_EGG, false)
     }

@@ -62,7 +62,7 @@ class WindowsPairingTlsTest {
             val keytool = Path.of(System.getProperty("java.home"), "bin", if (System.getProperty("os.name").startsWith("Windows")) "keytool.exe" else "keytool").toString()
             val storePath = directory.resolve("test.p12")
             val process = ProcessBuilder(keytool, "-genkeypair", "-alias", "fixture", "-keyalg", "EC",
-                "-dname", "CN=CyIME local test fixture", "-validity", "2", "-storetype", "PKCS12",
+                "-dname", "CN=WDIME local test fixture", "-validity", "2", "-storetype", "PKCS12",
                 "-keystore", storePath.toString(), "-storepass", "test-only-password", "-noprompt")
                 .redirectErrorStream(true).redirectOutput(directory.resolve("keytool.log").toFile()).start()
             check(process.waitFor(30, TimeUnit.SECONDS) && process.exitValue() == 0) { "Could not create throwaway TLS fixture" }

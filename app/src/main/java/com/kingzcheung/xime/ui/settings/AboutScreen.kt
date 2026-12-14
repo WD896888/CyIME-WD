@@ -147,7 +147,7 @@ object AppInfo {
             url = "https://github.com/KaTeX/KaTeX"
         ),
         LicenseItem(
-            name = "Xime(CyIME 基于它开发)",
+            name = "Xime(WDIME 基于它开发)",
             license = "GPL-3.0",
             url = "https://github.com/ximeiorg/Xime"
         )
@@ -217,7 +217,7 @@ fun AboutContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "CyIME",
+                            text = "WDIME",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -603,7 +603,7 @@ fun PrivacyPolicyContent(
                             .padding(16.dp)
                     ) {
                         Text(
-                            text = "CyIME 隐私策略",
+                            text = "WDIME 隐私策略",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -636,7 +636,7 @@ fun PrivacyPolicyContent(
 
                         PrivacySection(
                             title = "开源可审计",
-                            content = "CyIME 基于 GNU GPLv3 协议开源，完整源代码公开于 GitHub，任何人均可通过源码核验上述本地存储与网络传输行为。"
+                            content = "WDIME 基于 GNU GPLv3 协议开源，完整源代码公开于 GitHub，任何人均可通过源码核验上述本地存储与网络传输行为。"
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))

@@ -66,8 +66,8 @@ class InputTextPolicyTest {
 
     // Regression (2026-10-11, second report): full-width space/digits/letters must stay typeable in Japanese.
     @Test fun japaneseFullWidthLettersAndTheToggleStayAvailable() {
-        assertEquals("ＣｙＩＭＥ　１２", fullWidthLetters(keyboardLiteralWidth("CyIME 12", true, true)))
-        assertEquals("CyIME 12", keyboardLiteralWidth("CyIME 12", false, true))
+        assertEquals("ＣｙＩＭＥ　１２", fullWidthLetters(keyboardLiteralWidth("WDIME 12", true, true)))
+        assertEquals("WDIME 12", keyboardLiteralWidth("WDIME 12", false, true))
         org.junit.Assert.assertTrue("全角／半角 must be reachable from the default menu",
             com.kingzcheung.xime.keyboard.ToolbarButton.FULL_SHAPE in com.kingzcheung.xime.keyboard.ToolbarButton.DEFAULT_MENU)
     }
