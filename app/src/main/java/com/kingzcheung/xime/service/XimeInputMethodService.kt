@@ -7024,7 +7024,8 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
         if (isPaste) dismissPredictionsForPaste()
         val result = commitTextSilently(text, isPaste, caret = caret)
         // 上屏后的图片表情推荐：只认整词精确命中，普通句子不会触发。
-        if (result == TextCommitResult.ACCEPTED_HOST && !isPaste) stickerSuggestions.onCommitted(text)
+        if (result == TextCommitResult.ACCEPTED_HOST && !isPaste &&
+            (stickerSuggestionsLazy as Any?) != null && stickerSuggestionsLazy.isInitialized()) stickerSuggestions.onCommitted(text)
         if (result != TextCommitResult.ACCEPTED_HOST || isPaste || !allowPrediction) return result
         if (isSecretEditor() || editorInputPolicy.directInput) return result
         if (!canPredictAfter(text)) {

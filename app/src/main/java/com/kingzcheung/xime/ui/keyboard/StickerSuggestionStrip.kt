@@ -253,7 +253,7 @@ private fun StickerThumb(
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(9.dp))
-            .background(Color.Black.copy(alpha = 0.04f))
+            .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
             .combinedClickable(
                 onClickLabel = "发送表情",
                 onLongClickLabel = "不感兴趣",

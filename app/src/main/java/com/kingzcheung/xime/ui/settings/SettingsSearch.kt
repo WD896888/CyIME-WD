@@ -448,7 +448,9 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = run {
         SettingsSearchEntry("学习标记", prediction, SettingsRoutes.SmartPrediction, "自造词 角标 标记 圆点 小圆点 点 铅笔 笔 图标 样式 学到的词 学过的词 用户词 隐藏 关闭 显示自造词角标", section = "无痕"),
         SettingsSearchEntry("用户学习数据", prediction, SettingsRoutes.SmartPrediction, "学习 记忆 个人语料 导出 导入 保存 统计 学习文件"),
         // 智能 › 图片表情包
-        SettingsSearchEntry("图片表情包", smart, SettingsRoutes.Sticker, "表情包 图片表情 表情 管理 添加 删除 排序 索引词"),
+        SettingsSearchEntry("表情包", smart, SettingsRoutes.Sticker, "图片表情包 表情 出图 管理 添加 删除 排序 索引词"),
+        SettingsSearchEntry("只在打完词后推荐", smart, SettingsRoutes.Sticker, "打完词 整词 上屏 后推荐 出图 不打扰 编码", section = "表情包推荐"),
+        SettingsSearchEntry("打字时联网搜表情", smart, SettingsRoutes.Sticker, "联网 网络 搜表情 边打字 出图 apihz 只用本地", section = "表情包推荐"),
         SettingsSearchEntry("表情包管理", smart, SettingsRoutes.Sticker, "表情管理 出图索引词 触发词 别名 添加表情 停用 重置 排序 自定义表情", section = "表情包管理"),
         SettingsSearchEntry("打字时推荐表情包", smart, SettingsRoutes.Sticker, "表情 图片 推荐 开关 出图 触发", section = "表情包推荐"),
         SettingsSearchEntry("QQ/微信一键发送", smart, SettingsRoutes.Sticker, "一键发送 QQ 微信 无障碍 自动发送 当前聊天", section = "表情包推荐"),
