@@ -765,10 +765,14 @@ fun KeyboardView(
                 renderStrokes(emptyList(), candidateStrokeInk, candidateStrokeInkColor, transparentPaper = true)
             }.onSizeChanged { size ->
             if (!barScaleFrozen && size.width > 0 && size.height > 0) {
+                // 表情带和工具面板一样是"撑在键盘上面多出来的一截"：算候选栏缩放高度时必须一起减掉，
+                // 否则卡片加高被当成键区高、候选栏放大一点、键行被压矮下移（同 12-02 工具面板那个 bug）。
                 candidateBarScaleState.floatValue = candidateBarScale(size.width / resizeControlDensity.density,
-                    candidateBarScalePanelHeightDp(size.height / resizeControlDensity.density, renderedBottomPaddingDp + state.bottomRowDp, toolPanelAboveDp))
+                    candidateBarScalePanelHeightDp(size.height / resizeControlDensity.density, renderedBottomPaddingDp + state.bottomRowDp, toolPanelAboveDp + state.stickerBandDp))
             }
         }) {
+        // 表情包：展开/网络状态由控制器持有。根作用域只取 composition local（不读数据流，避免每键重排整块键盘）。
+        val stickerSourceForUi = LocalStickerSuggestionSource.current
         if (backgroundMotion != null && backgroundImageSlot != null) {
             KeyboardBackgroundMotionLayer(backgroundImageSlot, backgroundMotion, splitKeyboardGap,
                 glass = inputPreferences.frostedGlass.enabled, bleedPx = bleedPx)
@@ -1257,6 +1261,10 @@ fun KeyboardView(
             val onClick: () -> Unit = when (item) {
                 is ToolbarButtonItem.Builtin -> when (item.button) {
                     ToolbarButton.EMOJI -> ({ viewModel.toggleOverlay(OverlayRoute.Emoji) })
+                    // 表情包面板（WDIME 定制）：模式关时不出现；否则展开联网搜当前输入词（无本地命中也能进）。
+                    ToolbarButton.STICKER ->
+                        if (SettingsPreferences.getStickerSuggestionMode(quickContext) == SettingsPreferences.STICKER_MODE_OFF) return null
+                        else ({ stickerSourceForUi?.expand() })
                     ToolbarButton.CLIPBOARD -> ({
                         // 从「常用语」直接切到「剪贴板」时，定位到「全部」（#874）。
                         if (((page as? KeyboardPage.Overlay)?.route as? OverlayRoute.Clipboard)?.phrases == true) {
@@ -2234,6 +2242,33 @@ fun KeyboardView(
             }
             }
             }
+            // 图片表情推荐条：作为候选栏上方一条真实行（高度 = state.stickerBandDp，由服务层并入 overlayPanelExtra
+            // 撑高键盘容器）。键区高度走 keyboardHeightDp 不变，只是被这条带整体下移——键盘内部排版零改动。
+            if (state.stickerBandDp > 0) {
+                val stickerSource = LocalStickerSuggestionSource.current
+                val stickerItems = stickerSource?.let { it.suggestions.collectAsStateWithLifecycle().value }.orEmpty()
+                if (stickerSource != null && stickerItems.isNotEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().height(state.stickerBandDp.dp)
+                            .background(keyboardBgColor),
+                    ) {
+                        StickerSuggestionStrip(
+                            suggestions = stickerItems,
+                            height = state.stickerBandDp.dp,
+                            thumbSize = (state.stickerBandDp - 14).dp.coerceAtLeast(34.dp),
+                            textColor = candidateTextColor,
+                            dividerColor = dividerColor,
+                            onSelect = { item ->
+                                callbacks.onCommitImage?.invoke(item.path)
+                                stickerSource.dismiss()
+                            },
+                            onDismiss = stickerSource::dismiss,
+                            onBlock = { item -> stickerSource.block(item.id) },
+                            onExpand = { stickerSource.expand() },
+                        )
+                    }
+                }
+            }
             // 量候选栏的顶边：不占地方的标记，位置就是上面各栏加起来的高度。
             Spacer(Modifier.onPlaced { aboveCandidateBarPx.intValue = it.positionInParent().y.roundToInt() })
             // Opening a tool must not insert a row and shrink the underlying handwriting canvas.
@@ -3051,17 +3086,16 @@ fun KeyboardView(
             SpaceVoiceLockLayer(spaceVoiceLock, accentColor, keyBgColor, Modifier.matchParentSize().zIndex(30f))
             }
             // 横条和快捷按钮共用卡片底部，系统导航区仍由宿主避让。
-            if (state.bottomRowDp > 0) {
-                // 外壳单独一个函数（KeyboardBottomRowHost）：写在这个大 lambda 里会让它在正式包里超过 256 个寄存器（R8 会写错指令，见 proguard-rules.pro）。
-                // 这一排的按钮就地算，不留成整段都活着的局部变量（省寄存器）。
-                KeyboardBottomRowHost(state, inlineEditor, state.bottomButtons.mapNotNull(::quickAction), candidateTextColor, dividerColor, accentColor,
-                    candidateSelectedTextColor, keyBgColor, voiceAmplitudeState, callbacks)
-            }
+            // 底栏开着时表情推荐替换这一排；底栏没开时只有推荐出现才临时占一排，没推荐不占高度。
+            KeyboardBottomRowHost(state, inlineEditor, state.bottomButtons.mapNotNull(::quickAction), candidateTextColor, dividerColor, accentColor,
+                candidateSelectedTextColor, keyBgColor, voiceAmplitudeState, callbacks)
 
             val configuration = LocalConfiguration.current
             val isLandscapeBottom = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         }
 
+        // 图片表情推荐条：12-10 改到键盘上方的独立行（state.stickerBandDp>0 时渲染，见 Column 顶部），
+        // 与工具面板/拼音整行同一撑高通道 overlayPanelExtra，键盘总高增加、键区与候选栏尺寸不变。
         // 下面三块盖在键盘上的提示（语音没起来、方案还在加载、正在加载词库）各自是单独的函数：写在这个大 lambda 里
         // 它在正式包里会超过 256 个寄存器，R8 会写错指令（见 proguard-rules.pro）。
         state.voiceNotice?.let { notice -> KeyboardVoiceNoticeLayer(notice, keyTextColor, keyboardBgColor, keyboardContext) }
@@ -3081,6 +3115,18 @@ fun KeyboardView(
                     callbacks.onRetryRejectedCommit, callbacks.onCancelRejectedCommit)
             }
         }
+
+        // 表情包整屏展开面板：覆盖候选栏 + 键区。展开态由控制器持有，故不依赖横条是否在（工具栏可在无本地时直接展开）。
+        StickerExpandedOverlay(
+            source = stickerSourceForUi,
+            thumbSize = 64.dp,
+            keyboardBgColor = keyboardBgColor,
+            textColor = candidateTextColor,
+            dividerColor = dividerColor,
+            accentColor = accentColor,
+            onCommitImage = { callbacks.onCommitImage?.invoke(it) },
+            modifier = Modifier.matchParentSize().zIndex(40f),
+        )
 
         KeyboardDeployOverlay(state.isDeploying, state.deploymentMessage, keyTextColor, keyboardBgColor,
             callbacks.onSwitchKeyboard, callbacks.onHideKeyboard)
@@ -4040,6 +4086,8 @@ private fun KeyboardBottomRowHost(
     callbacks: KeyboardCallbacks,
 ) {
     val editingInline = inlineEditor.active
+    // 图片表情推荐条不再占用键盘内部行（12-10 改到键盘上方浮层，见 StickerSuggestionOverlay）；这里只画底栏按钮。
+    if (state.bottomRowDp <= 0) return
     val bottomLayout = QuickActionLayout(state.toolbarButtons, state.menuButtons, state.bottomButtons)
     // 菜单里直接编辑只管工具栏和菜单：这一排变淡、不接触摸，也不当拖放目标（不把编辑器传进去）。
     CompositionLocalProvider(LocalInlineQuickActionEditor provides null) {

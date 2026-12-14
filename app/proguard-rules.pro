@@ -71,9 +71,13 @@
 # 它到了 249 个寄存器，R8 在一处用 move/from16（只搬数值）搬了一个对象，ART 校验报「copy1 … type=Reference」，
 # 整个 KeyboardResizeOverlayKt 类加载不了（上一个能用的包是 245）。钉住 lambda 本身没用，所以把透明度那一行拆成
 # ResizeOpacityRow，钉住它不让 R8 内联回去。
+# 另：12-08 WDIME 表情包推荐条 + sideload 包加入后，KeyboardResizeOverlay 的 lambda 在非 debug 包被 R8
+# 内联后达到 257 寄存器，最后一个参数 $changed 落到 v256，ART 校验报「type Float unexpected as arg to
+# if-eqz/if-nez」，一弹键盘就 VerifyError 闪退。一并钉住 KeyboardResizeOverlay 本身，不让 R8 内联进来。
 -keepclassmembers,allowobfuscation,allowshrinking class com.kingzcheung.xime.ui.keyboard.KeyboardResizeOverlayKt {
     *** ResizeOpacityRow*(...);
     *** ResizeActionButtonsRow*(...);
+    *** KeyboardResizeOverlay*(...);
 }
 
 # 自定义按键页（#873/#876/#921）：键盘预览拆成单独函数并钉住，避免 R8 内联进外层可组合 lambda 产生大寄存器帧及双精度权重混用。

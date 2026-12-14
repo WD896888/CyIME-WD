@@ -270,6 +270,11 @@ internal class ImeSessionController(private val service: XimeInputMethodService)
             // 候选词变换映射（全键盘 pluginActions / T9 平行 actions；防御空）
             candidateActions = if (isT9Schema) t9CandidateActions else pluginActions
         )
+        // 图片表情推荐：用首选候选词做查询，不用拼音串；无痕/密码框等由控制器短路。
+        service.stickerSuggestions.onComposition(
+            candidate = displayCandidates.firstOrNull().orEmpty(),
+            composing = isComposing,
+        )
         if (isAsciiMode != service.uiState.value.isAsciiMode) {
             FileLogger.i(XimeInputMethodService.TAG, "applyComposition: ascii ${service.uiState.value.isAsciiMode}->$isAsciiMode")
         }

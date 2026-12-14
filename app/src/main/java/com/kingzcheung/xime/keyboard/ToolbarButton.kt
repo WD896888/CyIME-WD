@@ -8,6 +8,7 @@ import androidx.compose.material.icons.twotone.LastPage
 import androidx.compose.material.icons.twotone.Paid
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.twotone.Tune
@@ -38,6 +39,8 @@ enum class ToolbarButton(
     val icon: ImageVector
 ) {
     EMOJI("emoji", "表情", Icons.TwoTone.EmojiEmotions),
+    // 表情包整屏面板入口：无本地命中时也能点它展开、联网搜当前输入词。
+    STICKER("sticker", "表情包", Icons.Filled.Image),
     CLIPBOARD("clipboard", "剪贴板", Icons.AutoMirrored.TwoTone.Assignment),
     OCR("ocr", "拍照识别", Icons.Default.DocumentScanner),
     SCHEMA("schema", "输入方式", Icons.TwoTone.KeyboardAlt),
@@ -85,7 +88,7 @@ enum class ToolbarButton(
 
     companion object {
         // 仅在用户还没有保存工具栏偏好时使用，保留已有选择及顺序。
-        val DEFAULT_VISIBLE = linkedSetOf(SCHEMA, EMOJI, EDIT, CLIPBOARD, HANDWRITING_LOOKUP, VOICE)
+        val DEFAULT_VISIBLE = linkedSetOf(SCHEMA, EMOJI, STICKER, EDIT, CLIPBOARD, HANDWRITING_LOOKUP, VOICE)
 
         /** 菜单默认一页 8 项（另加末尾的“排列”）：只放打字时会临时调整的入口，其余可在“排列”中加入。 */
         // 字幕不在这份清单里：它是「字幕」插件的按钮，插件装上并启用时才放进菜单（CaptionPlugin）。

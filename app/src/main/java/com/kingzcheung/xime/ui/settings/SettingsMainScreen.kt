@@ -28,6 +28,7 @@ import androidx.compose.material.icons.twotone.AppSettingsAlt
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Speed
 import androidx.compose.material.icons.twotone.AutoAwesome
+import androidx.compose.material.icons.twotone.EmojiEmotions
 import androidx.compose.material.icons.twotone.Backup
 
 import androidx.compose.material.icons.twotone.Build
@@ -90,6 +91,8 @@ fun SettingsMainContent(
     onNavigateToModelLocal: () -> Unit = {},
     onNavigateToHandwritingTraining: () -> Unit = {},
     onNavigateToSmartPrediction: () -> Unit,
+    /** 「图片表情包」独立设置页入口（12-10 从智能联想拆出）；默认空实现，测试不必都补。 */
+    onNavigateToSticker: () -> Unit = {},
     onNavigateToSpeechToText: () -> Unit,
     onNavigateToAbout: () -> Unit,
     onNavigateToClipboard: () -> Unit = {},
@@ -344,6 +347,19 @@ fun SettingsMainContent(
                         title = stringResource(R.string.item_prediction_title), searchKey = "智能联想",
                         subtitle = stringResource(R.string.item_prediction_summary),
                         onClick = onNavigateToSmartPrediction,
+                        showArrow = true
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 56.dp),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+                    // 图片表情包：12-10 从「智能联想」里独立出来，管理内置 + 自定义表情与出图索引词。
+                    SettingsItem(
+                        icon = Icons.TwoTone.EmojiEmotions,
+                        title = "图片表情包", searchKey = "表情包",
+                        subtitle = "管理表情图片与每张表的出图索引词，可增删改排序",
+                        onClick = onNavigateToSticker,
                         showArrow = true
                     )
                     HorizontalDivider(

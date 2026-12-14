@@ -155,6 +155,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = run {
         page("按键效果", look, SettingsRoutes.KeyEffect, "按键音 声音 音效 振动 震动 反馈 发光 动画 炫光"),
         page("词库", smart, SettingsRoutes.Dictionary, "我的短语 导入的词库 分类词库 删掉的候选 查词 个人词库 用户词 自定义短语 方案词库 词典 词库管理 导入词库"),
         page("智能联想", smart, SettingsRoutes.SmartPrediction, "中文联想 英文联想 中英文联想 分开 预测 个人学习 下一个词"),
+        page("图片表情包", smart, SettingsRoutes.Sticker, "表情包 图片表情 表情 出图 索引词 触发词 别名 管理 添加表情 自定义表情 一键发送 QQ 微信 打字推荐"),
         page("语音转文本", smart, SettingsRoutes.SpeechToText, "语音 识别 麦克风 说话 听写 在线 本地 语音输入 开关 字幕 语音在哪 语音输入在哪 怎么说话"),
         page("手写", smart, SettingsRoutes.Handwriting, "手写 写字 笔迹 公式 手写模型"),
         page("剪贴板", system, SettingsRoutes.ClipboardPanel, "剪贴板 剪贴板面板 剪贴板与同步 菜单 更多 设置 面板 验证码 短信 复制"),
@@ -446,6 +447,11 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = run {
         SettingsSearchEntry("锁定词序", prediction, SettingsRoutes.SmartPrediction, "锁定词权 词权 词频 调频 固定 顺序 盲打 专业 不学习 候选顺序", section = "无痕"),
         SettingsSearchEntry("学习标记", prediction, SettingsRoutes.SmartPrediction, "自造词 角标 标记 圆点 小圆点 点 铅笔 笔 图标 样式 学到的词 学过的词 用户词 隐藏 关闭 显示自造词角标", section = "无痕"),
         SettingsSearchEntry("用户学习数据", prediction, SettingsRoutes.SmartPrediction, "学习 记忆 个人语料 导出 导入 保存 统计 学习文件"),
+        // 智能 › 图片表情包
+        SettingsSearchEntry("图片表情包", smart, SettingsRoutes.Sticker, "表情包 图片表情 表情 管理 添加 删除 排序 索引词"),
+        SettingsSearchEntry("表情包管理", smart, SettingsRoutes.Sticker, "表情管理 出图索引词 触发词 别名 添加表情 停用 重置 排序 自定义表情", section = "表情包管理"),
+        SettingsSearchEntry("打字时推荐表情包", smart, SettingsRoutes.Sticker, "表情 图片 推荐 开关 出图 触发", section = "表情包推荐"),
+        SettingsSearchEntry("QQ/微信一键发送", smart, SettingsRoutes.Sticker, "一键发送 QQ 微信 无障碍 自动发送 当前聊天", section = "表情包推荐"),
         // 智能 › 语音转文本
         SettingsSearchEntry("屏蔽外放音", speech, SettingsRoutes.SpeechToText, "屏蔽 外放 压低音量 暂停播放 不屏蔽 静音 音乐 视频 媒体 声音 其他声音 音频焦点 录音 语音", section = "语音输入"),
         SettingsSearchEntry("连续语音", speech, SettingsRoutes.SpeechToText, "连续语音 开车连续语音 开车 驾驶 免手 连续 自动 接着听 悬浮条 浮窗 发送 语音", section = "语音输入"),

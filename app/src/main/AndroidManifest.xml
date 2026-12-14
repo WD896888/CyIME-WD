@@ -449,6 +449,19 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/call_caption_service" />
         </service>
 
+        <!-- 图片表情一键发送：QQ/微信没有公开图片接口，借鉴讯飞/百度的公开做法，
+             仅在用户点表情后短时间帮忙粘贴并点发送；平时不读屏幕内容。 -->
+        <service
+            android:name="com.kingzcheung.xime.sticker.StickerAutoSendService"
+            android:exported="true"
+            android:label="@string/sticker_auto_send_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/sticker_auto_send_service" />
+        </service>
+
         <service
             android:name="com.kingzcheung.xime.service.AsrInferenceService"
             android:exported="false"

@@ -1,0 +1,8 @@
+WDIME 日常表情包 (CC0-1.0)
+
+本表情包中的全部图片均由 tools/sticker/generate_core_pack.py 使用几何图形和系统字体
+现场绘制，不含影视截图、动漫角色、明星肖像或网络二创素材。
+
+在适用法律允许的范围内，作者放弃本作品的全部著作权及相关权利，
+将作品贡献至公有领域（CC0 1.0 Universal）。
+https://creativecommons.org/publicdomain/zero/1.0/

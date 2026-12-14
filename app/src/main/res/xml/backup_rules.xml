@@ -11,6 +11,8 @@
     <exclude domain="file" path="caption" />
     <exclude domain="file" path="caption_tuning" />
     <exclude domain="file" path="clipboard_images" />
+    <!-- 内置表情包是 APK 自带的静态资源，首启会自动从 assets 解包，不必占备份额度。 -->
+    <exclude domain="file" path="sticker_packs" />
     <exclude domain="database" path="clipboard.db" />
     <exclude domain="database" path="clipboard.db-wal" />
     <exclude domain="database" path="clipboard.db-shm" />

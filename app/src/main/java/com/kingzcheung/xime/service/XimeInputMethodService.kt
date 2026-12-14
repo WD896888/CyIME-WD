@@ -93,6 +93,7 @@ import com.kingzcheung.xime.ui.keyboard.HardwareKeyboardToolbar
 import com.kingzcheung.xime.ui.keyboard.HardwareToolbarPosition
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.lifecycle.LifecycleRegistry
@@ -201,6 +202,8 @@ data class T9PartialSegment(val text: String, val pinyin: String)
 class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner, ActionExecutor {
 
     companion object {
+        /** 图片表情推荐条在候选栏上方撑出的一行高度（dp），见 KeyboardView 的表情带。 */
+        private const val STICKER_SUGGESTION_BAND_DP = 60
         /** 键盘与语音悬浮条互换、悬浮条进出时内容下沉/上浮的距离。 */
         private const val CONTENT_SHIFT_DP = 24f
         /** App 收起键盘后等这么久再弹出悬浮条：翻看时 App 可能连续收起几次。 */
@@ -302,6 +305,28 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
     internal lateinit var keyboardContainer: VoiceKeyboardContainer
     
     internal val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    /**
+     * 图片表情推荐。只在真正需要时初始化；首次检索才会把内置包解包到 filesDir。
+     * 无痕、密码框、敏感输入框由 [eligible] 统一短路。
+     */
+    private val stickerSuggestionsLazy = lazy {
+        com.kingzcheung.xime.sticker.StickerSuggestionController(
+            context = this,
+            scope = serviceScope,
+            eligible = {
+                com.kingzcheung.xime.settings.SettingsPreferences.isStickerSuggestionsEnabled(this) &&
+                    !com.kingzcheung.xime.settings.IncognitoState.active &&
+                    !isSecretEditor() &&
+                    !keyboardViewModel.candidatePageExpanded.value &&
+                    uiState.value.let { state ->
+                        !state.isVoiceMode && !state.handwritingExpanded && !state.isDeploying &&
+                            state.voiceNotice == null && state.schemePreparing == null
+                    }
+            },
+        )
+    }
+    internal val stickerSuggestions by stickerSuggestionsLazy
     private var runtimeObserver: com.kingzcheung.xime.runtime.adaptation.RuntimeObserver? = null
 
     /** P1 observes proposals only; no feature subscribes to them as an execution policy yet. */
@@ -2750,6 +2775,15 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                     available = !handwritingExpanded && !state.isCompact && !state.voiceCollapsed && !state.showKeyboardResize &&
                         !(state.isFloatingMode && com.kingzcheung.xime.ui.keyboard.isFloatingRotated(state.floatingRotation)))
                 SideEffect { currentPreeditStripDp = preeditStripExtra }
+                // 图片表情推荐条：出现时在候选栏上方撑出独立一行（与工具面板/拼音整行同走 overlayPanelExtra）。
+                // 键区高度走 keyboardHeight，不受这一行影响；容器与 insets 由系统按新总高确定性重算。
+                // 全屏手写、紧凑条、语音收起、调尺寸、悬浮、设置预览、以及打开着 Overlay 面板时都不加这一行，
+                // 免得和那些布局打架；服务预览编辑器里也恒为 0。
+                val stickerSuggestionActive = stickerSuggestions.suggestions.collectAsStateWithLifecycle().value.isNotEmpty()
+                val stickerBandAvailable = !handwritingExpanded && !state.isCompact && !state.voiceCollapsed &&
+                    !state.showKeyboardResize && !state.isFloatingMode && !settingsPreviewEditor &&
+                    page !is KeyboardPage.Overlay
+                val stickerBandDp = if (stickerSuggestionActive && stickerBandAvailable) STICKER_SUGGESTION_BAND_DP else 0
                 val clipboardExpansion = rememberClipboardPanelExpansion(
                     clipboardPanelOpen, state.inputSessionId,
                     clipboardPanelBounds(keyboardHeight, effectiveScreenH, clipboardBottomSpace + toolPanelAboveBar + preeditStripExtra + bottomRowExtra),
@@ -2794,7 +2828,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                 val toolPanelExtra = toolPanelAboveBar + preeditStripExtra
                 // Clipboard search adds its results and search panel above the keyboard like the tool panel.
                 // 窗口、应用避让和宿主盒子都只加底部留白不足的部分。
-                val overlayPanelExtra = toolPanelExtra + bottomRowExtra + com.kingzcheung.xime.ui.keyboard.clipboardSearchExtraHeight(
+                val overlayPanelExtra = toolPanelExtra + bottomRowExtra + stickerBandDp + com.kingzcheung.xime.ui.keyboard.clipboardSearchExtraHeight(
                     state.clipboardSearchVisible, clipboardSearchResultsHeight, clipboardSearchInline)
 
                 val isDark = isDarkTheme
@@ -3303,6 +3337,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                                 // Without this key the keyboard view kept a stale results height (0) and the keys
                                 // stretched into the results.
                                 clipboardSearchResultsHeight, clipboardSearchInline, toolPanelCompact, preeditStripExtra, bottomRowHeight,
+                                stickerBandDp,
                                 handwritingExpanded, handwritingWidth, handwritingOffsetX,
                                 protectedSize,
                                 floatingMinY,
@@ -3387,6 +3422,7 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                                     clipboardSearchInline = clipboardSearchInline,
                                     toolPanelCompact = toolPanelCompact,
                                     preeditStripDp = preeditStripExtra,
+                                    stickerBandDp = stickerBandDp,
                                     bottomRowDp = bottomRowHeight,
                                     toolPanelPluginId = state.toolPanelPluginId,
                                     toolPanelTitle = state.toolPanelTitle,
@@ -3550,7 +3586,10 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
                            }
                             } else null
                             androidx.compose.runtime.CompositionLocalProvider(
-                                com.kingzcheung.xime.ui.keyboard.LocalSplitKeyboardGap provides splitKeyboardGap) {
+                                com.kingzcheung.xime.ui.keyboard.LocalSplitKeyboardGap provides splitKeyboardGap,
+                                com.kingzcheung.xime.ui.keyboard.LocalStickerSuggestionSource provides
+                                    stickerSuggestions.takeUnless { settingsPreviewEditor },
+                            ) {
                             val sampleLayout = if (settingsPreviewEditor) remember(settingsExample, kbState.currentSchemaId, kbState.inputProfile) {
                                 settingsExample.sampleLayout(kbState.inputProfile, kbState.currentSchemaId)
                             } else null
@@ -5568,6 +5607,8 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        // 收起键盘时把这一轮的表情推荐清掉，下次打开从干净状态开始。
+        if (stickerSuggestionsLazy.isInitialized()) stickerSuggestions.resetSession()
         keyRouter.cancelPendingSendFallback()
         com.kingzcheung.xime.ui.keyboard.KeyPressOrder.discardDeferredTaps()
         keyRouter.dismissDeletionRecovery()
@@ -6982,6 +7023,8 @@ class XimeInputMethodService : InputMethodService(), LifecycleOwner, SavedStateR
         // not reappear after a paste, including rejected/internal-editor pastes.
         if (isPaste) dismissPredictionsForPaste()
         val result = commitTextSilently(text, isPaste, caret = caret)
+        // 上屏后的图片表情推荐：只认整词精确命中，普通句子不会触发。
+        if (result == TextCommitResult.ACCEPTED_HOST && !isPaste) stickerSuggestions.onCommitted(text)
         if (result != TextCommitResult.ACCEPTED_HOST || isPaste || !allowPrediction) return result
         if (isSecretEditor() || editorInputPolicy.directInput) return result
         if (!canPredictAfter(text)) {

@@ -114,6 +114,7 @@ fun SmartPredictionSettingsContent(
                 PredictionSwitches(uiState.isEnabled, uiState.isLoading, viewModel::setEnabled)
             }
 
+            // 「图片表情包」12-10 从本页拆出，独立到「表情包」设置页（StickerSettingsScreen）。
             if (uiState.isEnabled) {
                 item {
                     var spaceCommitEnabled by remember {

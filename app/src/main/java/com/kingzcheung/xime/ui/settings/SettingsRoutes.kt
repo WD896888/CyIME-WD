@@ -27,6 +27,8 @@ object SettingsRoutes {
     const val Plugins = "plugins"
     const val PluginSettings = "plugin_settings"
     const val SmartPrediction = "smart_prediction"
+    /** 「图片表情包」独立设置页（12-10 从智能联想拆出，含表情包管理）。 */
+    const val Sticker = "sticker"
     const val SpeechToText = "speech_to_text"
     const val About = "about"
     const val StorageSpace = "storage_space"

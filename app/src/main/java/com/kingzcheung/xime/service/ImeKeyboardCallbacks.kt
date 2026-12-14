@@ -281,15 +281,43 @@ internal fun rememberImeKeyboardCallbacks(
                 imm.showInputMethodPicker()
             },
             onToolbarEditingAction = { action -> service.schemaController.handleToolbarEditingAction(action) },
-            onCommitImage = { imagePath ->
-                val success = service.textCommit.commitImage(imagePath)
-                if (!success) {
-                    android.widget.Toast.makeText(
-                        service,
-                        "发送失败，已复制到剪贴板",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                    service.clipboardManager.copyImageToSystemClipboard(imagePath)
+            onCommitImage = { raw ->
+                // 发送一张表情到当前输入框：QQ 走 ACTION_SEND+无障碍，其余走标准 commitContent，失败降级剪贴板。
+                val route: (String) -> Unit = { imagePath ->
+                    val pkg = service.currentInputEditorInfo?.packageName.orEmpty()
+                    val oneTapOn = com.kingzcheung.xime.sticker.StickerAutoSendService.isEnabled(service)
+                    if (pkg == "com.tencent.mobileqq" && oneTapOn) {
+                        // QQ：标准接口不收图、私有协议有白名单，走讯飞/百度同款——
+                        // ACTION_SEND 分享给 QQ，无障碍自动选当前聊天 + 点发送。
+                        val shared = com.kingzcheung.xime.sticker.QqStickerSharer.share(service, imagePath)
+                        if (!shared) {
+                            android.widget.Toast.makeText(service, "发送失败", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        // 微信等：标准 commitContent 已验证可用。
+                        val success = service.textCommit.commitImage(imagePath)
+                        if (!success) {
+                            val copied = service.clipboardManager.copyImageToSystemClipboard(imagePath)
+                            android.widget.Toast.makeText(
+                                service,
+                                if (copied) "已复制图片，请长按输入框粘贴发送" else "发送失败",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+                if (com.kingzcheung.xime.sticker.StickerNet.isRemote(raw)) {
+                    // 网络表情：后台下载落地到缓存再发（onCommitImage 在主线程，不能直接联网）。
+                    val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                    Thread {
+                        val local = com.kingzcheung.xime.sticker.StickerNet.downloadToCache(service, raw)
+                        mainHandler.post {
+                            if (local != null) route(local.absolutePath)
+                            else android.widget.Toast.makeText(service, "网络表情下载失败，检查网络", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }.start()
+                } else {
+                    route(raw)
                 }
             },
             onVoiceModeChange = { enabled ->

@@ -358,8 +358,30 @@ object SettingsPreferences {
     private val DEFAULT_TOOLBAR_BUTTONS = com.kingzcheung.xime.keyboard.ToolbarButton.DEFAULT_VISIBLE.joinToString(",") { it.id }
 
     fun getToolbarButtons(context: Context): List<String> {
+        ensureStickerToolbarButtonOnce(context)
         val raw = getPrefs(context).getString(KEY_TOOLBAR_BUTTONS, DEFAULT_TOOLBAR_BUTTONS) ?: DEFAULT_TOOLBAR_BUTTONS
         return com.kingzcheung.xime.keyboard.ToolbarButton.normalizeIds(raw.split(",").filter { it.isNotEmpty() })
+    }
+
+    /**
+     * 表情包整屏面板入口按钮（STICKER）：新装在默认工具栏里已有；老用户已存过偏好，这里一次性插到「表情」后面。
+     * 只改一次（靠 flagKey 记忆），之后用户自己拖到哪都不再动。
+     */
+    private fun ensureStickerToolbarButtonOnce(context: Context) {
+        val prefs = getPrefs(context)
+        val flagKey = "sticker_toolbar_button_inserted"
+        if (prefs.getBoolean(flagKey, false)) return
+        val editor = prefs.edit().putBoolean(flagKey, true)
+        val raw = prefs.getString(KEY_TOOLBAR_BUTTONS, null)
+        if (raw != null) {
+            val ids = raw.split(",").filter { it.isNotEmpty() }
+            val sid = com.kingzcheung.xime.keyboard.ToolbarButton.STICKER.id
+            if (sid !in ids) {
+                val at = ids.indexOf(com.kingzcheung.xime.keyboard.ToolbarButton.EMOJI.id).takeIf { it >= 0 }?.plus(1) ?: 0
+                editor.putString(KEY_TOOLBAR_BUTTONS, (ids.take(at) + sid + ids.drop(at)).joinToString(","))
+            }
+        }
+        editor.apply()
     }
 
     fun setToolbarButtons(context: Context, buttons: List<String>) {
@@ -1233,6 +1255,74 @@ object SettingsPreferences {
     
     fun setSmartPredictionEnabled(context: Context, enabled: Boolean) {
         getPrefs(context).edit().putBoolean(KEY_CHINESE_PREDICTION, enabled).apply()
+    }
+
+    /** 打字 / 上屏后的图片表情推荐（默认开，无痕和密码框里始终不触发）。 */
+    const val KEY_STICKER_SUGGESTIONS = "sticker_suggestions_enabled"
+    const val KEY_STICKER_SUGGESTION_MODE = "sticker_suggestion_mode"
+
+    /** 关：完全不检索；仅上屏后：打完一个整词才推荐；输入时+上屏后：编码阶段也推荐。 */
+    const val STICKER_MODE_OFF = 0
+    const val STICKER_MODE_COMMITTED = 1
+    const val STICKER_MODE_TYPING = 2
+
+    fun isStickerSuggestionsEnabled(context: Context): Boolean =
+        getStickerSuggestionMode(context) != STICKER_MODE_OFF
+
+    fun getStickerSuggestionMode(context: Context): Int {
+        val prefs = getPrefs(context)
+        // 老版本只存了布尔开关；没有 mode 时保持原来的“默认开”。
+        if (!prefs.contains(KEY_STICKER_SUGGESTION_MODE)) {
+            return if (prefs.getBoolean(KEY_STICKER_SUGGESTIONS, true)) STICKER_MODE_TYPING else STICKER_MODE_OFF
+        }
+        return prefs.getInt(KEY_STICKER_SUGGESTION_MODE, STICKER_MODE_TYPING).coerceIn(
+            STICKER_MODE_OFF, STICKER_MODE_TYPING)
+    }
+
+    fun setStickerSuggestionMode(context: Context, mode: Int) {
+        val value = mode.coerceIn(STICKER_MODE_OFF, STICKER_MODE_TYPING)
+        getPrefs(context).edit()
+            .putInt(KEY_STICKER_SUGGESTION_MODE, value)
+            .putBoolean(KEY_STICKER_SUGGESTIONS, value != STICKER_MODE_OFF)
+            .apply()
+    }
+
+    /** 联网搜表情：打字时把关键词发到网络源取表情（技术测试，默认开）。关时只用本地库。 */
+    const val KEY_STICKER_NETWORK = "sticker_network_enabled"
+    /** 自建搜索接口域名（Cloudflare/Vercel 部署，如 https://sticker.example.com）；留空则用内置兜底直连。 */
+    const val KEY_STICKER_NETWORK_BASE = "sticker_network_base_url"
+
+    fun isStickerNetworkEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_STICKER_NETWORK, true)
+    fun setStickerNetworkEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_STICKER_NETWORK, enabled).apply()
+    }
+    fun getStickerNetworkBaseUrl(context: Context): String = getPrefs(context).getString(KEY_STICKER_NETWORK_BASE, "").orEmpty()
+    fun setStickerNetworkBaseUrl(context: Context, base: String) {
+        getPrefs(context).edit().putString(KEY_STICKER_NETWORK_BASE, base.trim()).apply()
+    }
+    /** 国内现成源 apihz 的开发者 id/key（免费注册获取）；留空则用公共演示额度（会被限流）。 */
+    const val KEY_STICKER_APIHZ_ID = "sticker_apihz_id"
+    const val KEY_STICKER_APIHZ_KEY = "sticker_apihz_key"
+    fun getStickerApihzId(context: Context): String = getPrefs(context).getString(KEY_STICKER_APIHZ_ID, "").orEmpty()
+    fun setStickerApihzId(context: Context, id: String) { getPrefs(context).edit().putString(KEY_STICKER_APIHZ_ID, id.trim()).apply() }
+    fun getStickerApihzKey(context: Context): String = getPrefs(context).getString(KEY_STICKER_APIHZ_KEY, "").orEmpty()
+    fun setStickerApihzKey(context: Context, key: String) { getPrefs(context).edit().putString(KEY_STICKER_APIHZ_KEY, key.trim()).apply() }
+
+    /**
+     * 启用的网络表情源 id 集合（对应 StickerNet.KNOWN_SOURCES）。默认全开。
+     * 管理页据此渲染每源开关、联网只查启用的源；以后新增源会自动纳入。存的是「显式关闭」集合，
+     * 未存的源视为启用，这样新加的源默认也是开的。
+     */
+    const val KEY_STICKER_SOURCES_DISABLED = "sticker_sources_disabled"
+    fun stickerEnabledSources(context: Context): List<String> {
+        val disabled = getPrefs(context).getStringSet(KEY_STICKER_SOURCES_DISABLED, emptySet()).orEmpty()
+        return com.kingzcheung.xime.sticker.StickerNet.knownSourceIds().filter { it !in disabled }
+    }
+    fun setStickerSourceEnabled(context: Context, id: String, enabled: Boolean) {
+        val disabled = getPrefs(context).getStringSet(KEY_STICKER_SOURCES_DISABLED, emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+        if (enabled) disabled.remove(id) else disabled.add(id)
+        getPrefs(context).edit().putStringSet(KEY_STICKER_SOURCES_DISABLED, disabled).apply()
     }
 
     fun isDirectWordCompletionEnabled(context: Context): Boolean {

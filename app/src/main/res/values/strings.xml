@@ -72,4 +72,6 @@
     <string name="subtype_label_pinyin">拼音</string>
     <string name="call_caption_service_label">WDIME 通话字幕</string>
     <string name="call_caption_service_description">打电话、微信语音或视频时，在屏幕底部自动显示对方说的话（字幕），挂断后自动消失。需要开免提或外放。声音只在本机识别，不录音、不上传，也不读取屏幕内容。</string>
+    <string name="sticker_auto_send_label">WDIME 表情一键发送</string>
+    <string name="sticker_auto_send_description">在 QQ、微信里点图片表情后，帮忙自动粘贴并点一下发送按钮，免去手动粘贴。只有在你点了表情之后的几秒内工作，平时不读取屏幕内容、不监听按键、不上传任何数据。</string>
 </resources>

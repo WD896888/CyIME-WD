@@ -1151,7 +1151,7 @@ class ClipboardManager private constructor(private val context: Context) {
 
     fun copyImageToSystemClipboard(imagePath: String, label: String = "emoji_image"): Boolean {
         return try {
-            val imageFile = File(imagePath)
+            var imageFile = File(imagePath)
             if (!imageFile.exists()) {
                 Log.e(TAG, "Image file not found: $imagePath")
                 return false
@@ -1162,16 +1162,30 @@ class ClipboardManager private constructor(private val context: Context) {
                 cacheDir.mkdirs()
             }
 
+            // 内置表情包是 WebP，很多 App 粘贴时不认；统一转成 PNG 再放进剪贴板，
+            // 并显式声明 MIME，避免 FileProvider / MediaStore 报的类型和实际数据不一致。
+            if (imageFile.extension.lowercase() == "webp") {
+                val bitmap = android.graphics.BitmapFactory.decodeFile(imageFile.absolutePath)
+                if (bitmap != null) {
+                    val png = File(cacheDir, "${imageFile.nameWithoutExtension}_clip.png")
+                    val ok = bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, png.outputStream())
+                    bitmap.recycle()
+                    if (ok && png.exists() && png.length() > 0) imageFile = png
+                }
+            }
+
             val cacheFile = File(cacheDir, imageFile.name)
-            FileInputStream(imageFile).use { input ->
-                cacheFile.outputStream().use { output ->
-                    input.copyTo(output)
+            if (imageFile.absolutePath != cacheFile.absolutePath) {
+                FileInputStream(imageFile).use { input ->
+                    cacheFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
                 }
             }
 
             val uri = getContentUriForImage(cacheFile) ?: return false
-
-            val clip = ClipData.newUri(context.contentResolver, label, uri)
+            val mime = if (cacheFile.extension.lowercase() == "png") "image/png" else "image/jpeg"
+            val clip = ClipData(label, arrayOf(mime), ClipData.Item(uri))
             androidClipboardManager.setPrimaryClip(clip)
 
             true
@@ -1210,9 +1224,15 @@ class ClipboardManager private constructor(private val context: Context) {
         }
         return try {
             val resolver = context.contentResolver
+            val fileMime = when (imageFile.extension.lowercase()) {
+                "png" -> "image/png"
+                "gif" -> "image/gif"
+                "webp" -> "image/webp"
+                else -> "image/jpeg"
+            }
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, imageFile.name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.MIME_TYPE, fileMime)
                 put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/CyIME")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }

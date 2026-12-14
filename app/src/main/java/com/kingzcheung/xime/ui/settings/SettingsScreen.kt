@@ -121,6 +121,7 @@ fun SettingsScreen(
                     onNavigateToModelLocal = { navController.navigate(SettingsRoutes.ModelLocal) },
                     onNavigateToHandwritingTraining = { navController.navigate(SettingsRoutes.HandwritingTraining) },
                     onNavigateToSmartPrediction = { navController.navigate(SettingsRoutes.SmartPrediction) },
+                    onNavigateToSticker = { navController.navigate(SettingsRoutes.Sticker) },
                     onNavigateToSpeechToText = { navController.navigate(SettingsRoutes.SpeechToText) },
                     onNavigateToAbout = { navController.navigate(SettingsRoutes.About) },
                     onNavigateToClipboard = { navController.navigate(SettingsRoutes.ClipboardPanel) },
@@ -289,6 +290,9 @@ fun SettingsScreen(
         }
         composable(SettingsRoutes.SmartPrediction) {
             SmartPredictionSettingsContent(onBack = { navController.popBackStack() })
+        }
+        composable(SettingsRoutes.Sticker) {
+            StickerSettingsContent(onBack = { navController.popBackStack() })
         }
         composable(SettingsRoutes.SpeechToText) {
             SpeechToTextSettingsContent(

@@ -182,6 +182,15 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        // 侧载包：完整继承 debug 的编译与 dex 行为，只把 testOnly 从清单里去掉。
+        // 千万别把 debuggable 关掉：非 debuggable 时 D8 会激进内联 Compose lambda，
+        // KeyboardResizeOverlay$lambda$44 会超过 256 寄存器，一弹键盘就 VerifyError 闪退（12-08 实测）。
+        // AGP 给 debug 打的 android:testOnly=true 由下方的清单后处理改掉，系统安装器就能接受。
+        create("sideload") {
+            initWith(getByName("debug"))
+            // :plugin-core 等 library 模块只有 debug/release，回落 debug。
+            matchingFallbacks += listOf("debug")
+        }
         // 离线构建类型：initWith(release)，由 src/offline 的 manifest 叠加层移除 INTERNET 权限。
         // 产物（assembleOffline）供高敏感环境使用：系统层面禁止一切联网，模型/词库下载、
         // 扩展商店、检查更新、在线语音、样本贡献、剪贴板同步在该构建中均不可用，
@@ -297,6 +306,23 @@ android {
 
 android.applicationVariants.all {
     val appName = "WDIME"
+    // AGP 9 会把非 release 构建的 android:testOnly 强制写成 true，系统安装器因此拒绝侧载包。
+    // sideload 构建在打包前把合并后的清单改回 false（不影响 debug/release）。
+    if (buildType.name == "sideload") {
+        tasks.named("processSideloadManifestForPackage") {
+            doLast {
+                // 打包实际读的是 intermediates 下多份副本，统一全部改掉。
+                project.fileTree("build/intermediates") {
+                    include("**/sideload/**/AndroidManifest.xml")
+                }.forEach { manifest ->
+                    val text = manifest.readText()
+                    if (text.contains("android:testOnly=\"true\"")) {
+                        manifest.writeText(text.replace("android:testOnly=\"true\"", "android:testOnly=\"false\""))
+                    }
+                }
+            }
+        }
+    }
     outputs.all {
         val abi = filters.find { it.filterType.toString() == "ABI" }?.identifier ?: "universal"
         val buildLabel = if (buildType.name == "debug") "-debug" else ""
